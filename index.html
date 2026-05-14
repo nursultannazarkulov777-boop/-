@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MathAI PRO — Вселенский Интерактив (6 Класс)</title>
+    
+    <!-- ========================================== -->
+    <!--  1. ОБЩИЕ И МОБИЛЬНЫЕ СТИЛИ (MOBILE FIRST) -->
+    <!-- ========================================== -->
+    <style>
+        :root {
+            --bg-space: #060814;
+            --card-glass: rgba(17, 24, 39, 0.7);
+            --border-glow: rgba(99, 102, 241, 0.15);
+            --neon-indigo: #6366f1;
+            --neon-emerald: #10b981;
+            --neon-rose: #f43f5e;
+            --neon-amber: #f59e0b;
+            --text-light: #f8fafc;
+            --text-dim: #94a3b8;
+        }
+
+        body {
+            margin: 0; padding: 0;
+            background: var(--bg-space);
+            color: var(--text-light);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            overflow: hidden; height: 100vh; -webkit-tap-highlight-color: transparent;
+        }
+
+        .screen { display: none; height: 100vh; width: 100vw; flex-direction: column; box-sizing: border-box; }
+        .screen.active { display: flex; }
+
+        /* Авторизация */
+        #auth-screen { justify-content: center; align-items: center; padding: 20px; background: radial-gradient(circle, #1e1b4b 0%, #060814 100%); }
+        .auth-card { width: 100%; max-width: 400px; text-align: center; background: var(--card-glass); border: 1px solid var(--border-glow); padding: 30px; border-radius: 24px; backdrop-filter: blur(10px); }
+        .auth-title { font-size: 42px; font-weight: 900; background: linear-gradient(to right, #818cf8, #34d399); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 5px; }
+
+        .input-box {
+            width: 100%; background: #0b0f19; border: 2px solid #1e293b; border-radius: 14px;
+            padding: 16px; color: #fff; font-size: 16px; margin-bottom: 15px; box-sizing: border-box; transition: 0.3s;
+        }
+        .input-box:focus { border-color: var(--neon-indigo); outline: none; box-shadow: 0 0 15px rgba(99,102,241,0.2); }
+
+        .btn-prime {
+            width: 100%; background: linear-gradient(135deg, #4f46e5, #6366f1); color: white;
+            border: none; border-radius: 14px; padding: 16px; font-size: 16px; font-weight: 700; cursor: pointer; transition: 0.3s;
+        }
+        .btn-prime:hover { transform: translateY(-1px); box-shadow: 0 5px 15px rgba(99,102,241,0.4); }
+
+        /* Главная структура мобильной версии */
+        .phone-header { height: 60px; background: #0b0f19; display: flex; justify-content: space-between; align-items: center; padding: 0 20px; border-bottom: 1px solid #1e293b; }
+        .phone-header h4 { margin: 0; font-size: 16px; font-weight: 600; }
+        .user-stats-pill { background: rgba(16,185,129,0.1); color: var(--neon-emerald); padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: bold; }
+
+        .scroll-container { flex: 1; overflow-y: auto; padding: 15px; padding-bottom: 90px; }
+        .task-block { background: var(--card-glass); border: 1px solid var(--border-glow); border-radius: 20px; padding: 20px; margin-bottom: 15px; backdrop-filter: blur(5px); }
+        .task-block h3 { margin-top: 0; font-size: 18px; display: flex; align-items: center; gap: 8px; }
+
+        /* Специфическая верстка математики */
+        .multiply-box { font-family: monospace; font-size: 24px; text-align: right; width: 80px; margin: 15px auto; border-bottom: 2px solid #fff; padding-bottom: 3px; }
+        .fraction-row { display: flex; justify-content: center; align-items: center; font-size: 24px; margin: 15px 0; }
+        .fraction { display: inline-flex; flex-direction: column; align-items: center; padding: 0 8px; }
+        .fraction .top { border-bottom: 2px solid white; padding-bottom: 2px; }
+        .math-text-task { font-size: 18px; text-align: center; margin: 15px 0; font-weight: bold; color: #e2e8f0; }
+
+        /* Спринт-Игра */
+        .game-zone { text-align: center; padding: 10px; background: rgba(245,158,11,0.02); border-color: rgba(245,158,11,0.2); }
+        .timer-bar { height: 6px; background: var(--neon-amber); width: 100%; border-radius: 3px; transition: width 0.1s linear; margin-bottom: 15px; }
+
+        /* Чат ИИ */
+        .chat-stream { height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; padding-right: 5px; }
+        .msg { padding: 10px 14px; border-radius: 14px; max-width: 85%; font-size: 14px; line-height: 1.4; }
+        .msg.ai { background: #1e1b4b; align-self: flex-start; color: #c7d2fe; border-left: 3px solid var(--neon-indigo); }
+        .msg.user { background: #312e81; align-self: flex-end; color: #fff; }
+
+        /* Нижний бар мобилки */
+        .bottom-navigation { position: fixed; bottom: 0; left: 0; right: 0; height: 70px; background: #0b0f19; border-top: 1px solid #1e293b; display: flex; justify-content: space-around; align-items: center; }
+        .nav-btn { color: var(--text-dim); font-size: 13px; background: none; border: none; cursor: pointer; font-weight: bold; }
+        .nav-btn.active { color: var(--neon-indigo); }
+
+        .desktop-only { display: none; }
+    </style>
+
+    <!-- ========================================== -->
+    <!--  2. СТИЛИ ДЛЯ ЛЭПТОПОВ И НОУТБУКОВ        -->
+    <!-- ========================================== -->
+    <style>
+        @media screen and (min-width: 992px) {
+            :root {
+                --bg-space: #02040a;
+                --card-glass: rgba(13, 18, 33, 0.45);
+                --border-glow: rgba(0, 242, 254, 0.12);
+                --neon-indigo: #00f2fe;
+            }
+            body { background: radial-gradient(circle at top right, #111029, var(--bg-space)); }
+            
+            #auth-screen { padding: 0; }
+            .auth-card { max-width: 440px; padding: 45px; border-radius: 28px; box-shadow: 0 25px 50px rgba(0,0,0,0.5); }
+            .auth-title { background: linear-gradient(to right, #00f2fe, #4facfe); -webkit-background-clip: text; }
+
+            #app-screen { flex-direction: row; }
+            .desktop-sidebar { display: flex !important; width: 280px; background: #070b14; border-right: 1px solid #121926; flex-direction: column; padding: 35px 20px; box-sizing: border-box; }
+            .profile-panel { text-align: center; margin-bottom: 30px; }
+            .profile-panel h3 { margin: 10px 0; font-size: 18px; }
+            .rank-badge { background: rgba(0,242,254,0.1); color: var(--neon-indigo); padding: 4px 12px; border-radius: 15px; font-size: 12px; font-weight: bold; }
+            
+            .sidebar-menu { display: flex; flex-direction: column; gap: 8px; }
+            .menu-item { background: none; border: none; color: #64748b; text-align: left; padding: 14px 18px; border-radius: 10px; font-size: 15px; cursor: pointer; font-weight: 600; }
+            .menu-item.active { background: rgba(0,242,254,0.04); color: #fff; border-left: 3px solid var(--neon-indigo); }
+
+            .desktop-workspace { flex: 1; display: flex; flex-direction: column; height: 100vh; }
+            .desktop-header { display: flex !important; height: 70px; border-bottom: 1px solid #121926; justify-content: space-between; align-items: center; padding: 0 35px; background: rgba(7,11,20,0.3); }
+
+            .scroll-container { padding: 30px; display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 25px; max-width: 1500px; box-sizing: border-box; }
+            .task-block { padding: 25px; border-radius: 22px; }
+            .chat-stream { height: 500px; }
+
+            .phone-header, .bottom-navigation { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ОКНО АВТОРИЗАЦИИ -->
+    <div id="auth-screen" class="screen active">
+        <div class="auth-card">
+            <div class="auth-title">MathAI v2.0</div>
+            <p style="color: var(--text-dim); margin-bottom: 25px; font-size: 14px;">Интеллектуальная среда разработки математического мышления</p>
+            <div id="auth-form">
+                <input type="text" id="user-first" class="input-box" placeholder="Имя ученика" autocomplete="off">
+                <input type="text" id="user-last" class="input-box" placeholder="Фамилия" autocomplete="off">
+                <button class="btn-prime" onclick="handleAuth()">Войти в VS Code среду</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ГЛАВНОЕ ПРИЛОЖЕНИЕ -->
+    <div id="app-screen" class="screen">
+        
+        <!-- ЛЕВАЯ ПАНЕЛЬ НОУТБУКА -->
+        <aside class="desktop-sidebar desktop-only">
+            <div class="profile-panel">
+                <div style="font-size: 44px;">⚡</div>
+                <h3 id="ds-name">Загрузка...</h3>
+                <span class="rank-badge" id="ds-xp">0 XP</span>
+            </div>
+            <nav class="sidebar-menu">
+                <div class="menu-item active">📐 Все темы 6 класса</div>
+            </nav>
+        </aside>
+
+        <!-- ОСНОВНОЙ РАБОЧИЙ ЭКРАН -->
+        <div class="desktop-workspace">
+            
+            <!-- Мобильная шапка -->
+            <header class="phone-header">
+                <span id="mb-name" style="font-weight:700;">Студент</span>
+                <span class="user-stats-pill" id="mb-xp">0 XP</span>
+            </header>
+
+            <!-- Шапка ноутбука -->
+            <header class="desktop-header desktop-only">
+                <div style="font-weight: 600; color: var(--text-dim);">Workspace: 12 канонических глав учебника математики за 6 класс</div>
+                <button class="btn-prime" onclick="generateNewBatch()" style="width: auto; padding: 10px 20px; font-size:14px; border-radius: 10px;">🔄 Перегенерировать все варианты</button>
+            </header>
+
+            <!-- КОНТЕНТНАЯ ЗОНА -->
+            <div class="scroll-container">
+                
+                <!-- ЛЕВАЯ КОЛОНКА: МАССИВ ТЕМ И ИГР -->
+                <div class="column-tasks">
+                    
+                    <!-- МИНИ-ИГРА: МАТЕМАТИЧЕСКИЙ СПРИНТ -->
+                    <div class="task-block game-zone">
+                        <h3 style="color: var(--neon-amber); margin: 0 0 10px 0;">⚡ МИНИ-ИГРА: «Математический Спринт»</h3>
+                        <div class="timer-bar" id="sprint-timer"></div>
+                        <div id="sprint-question" style="font-size: 22px; font-weight: 800; margin-bottom: 15px;">Нажми Старт!</div>
+                        <div style="display: flex; gap: 10px; max-width: 300px; margin: 0 auto;">
+                            <button class="btn-prime" style="background:#10b981;" onclick="submitSprint(true)">ПРАВДА</button>
+                            <button class="btn-prime" style="background:#f43f5e;" onclick="submitSprint(false)">ЛОЖЬ</button>
+                        </div>
+                        <div id="sprint-score" style="margin-top:10px; font-size:13px; color: var(--text-dim);">Рекорды обновляются на лету</div>
+                    </div>
+
+                    <!-- ТЕМА 1: Умножение столбиком -->
+                    <div class="task-block">
+                        <h3 style="color: #818cf8;">Глава 1. Умножение целых чисел столбиком</h3>
+                        <div id="h-mult"></div>
+                        <input type="number" id="a-mult" class="input-box" placeholder="Ответ выражения">
+                        <button class="btn-prime" onclick="checkMult()">Проверить ответ</button>
+                    </div>
+
+                    <!-- ТЕМА 2: Сложение дробей -->
+                    <div class="task-block">
+                        <h3 style="color: #34d399;">Глава 2. Сложение дробей с разными знаменателями</h3>
+                        <div id="h-frac"></div>
+                        <div style="display:flex; gap:10px;">
+                            <input type="number" id="a-frac-t" class="input-box" placeholder="Числитель">
+                            <input type="number" id="a-frac-b" class="input-box" placeholder="Знаменатель">
+                        </div>
+                        <button class="btn-prime" style="background: #059669;" onclick="checkFrac()">Проверить дробь</button>
+                    </div>
+
+                    <!-- ТЕМА 3: Делимость, НОД и НОК -->
+                    <div class="task-block">
+                        <h3 style="color: #f59e0b;">Глава 3. Наименьшее общее кратное (НОК)</h3>
+                        <div id="h-lcm" class="math-text-task"></div>
+                        <input type="number" id="a-lcm" class="input-box" placeholder="НОК для указанных чисел">
+                        <button class="btn-prime" style="background: #d97706;" onclick="checkLcm()">Проверить НОК</button>
+                    </div>
+
+                    <!-- ТЕМА 4: Пропорции -->
+                    <div class="task-block">
+                        <h3 style="color: #38bdf8;">Глава 4. Пропорции и отношения (Найти неизвестный X)</h3>
+                        <div id="h-prop" class="math-text-task"></div>
+                        <input type="number" id="a-prop" class="input-box" placeholder="Значение X">
+                        <button class="btn-prime" style="background: #0284c7;" onclick="checkProp()">Найти неизвестную крайнюю</button>
+                    </div>
+
+                    <!-- ТЕМА 5: Отрицательные числа -->
+                    <div class="task-block">
+                        <h3 style="color: #f43f5e;">Глава 5. Сложение и вычитание положительных и отрицательных</h3>
+                        <div id="h-neg" class="math-text-task"></div>
+                        <input type="number" id="a-neg" class="input-box" placeholder="Результат с учетом знака">
+                        <button class="btn-prime" style="background: #e11d48;" onclick="checkNeg()">Проверить знак и модуль</button>
+                    </div>
+
+                    <!-- ТЕМА 6: Модуль числа -->
+                    <div class="task-block">
+                        <h3 style="color: #ec4899;">Глава 6. Геометрический смысл модуля числа</h3>
+                        <div id="h-mod" class="math-text-task"></div>
+                        <input type="number" id="a-mod" class="input-box" placeholder="Значение выражения под модулем">
+                        <button class="btn-prime" style="background: #db2777;" onclick="checkMod()">Вычислить расстояние</button>
+                    </div>
+
+                </div>
+
+                <!-- ПРАВАЯ КОЛОНКА: ИИ-ТЬЮТОР (ПОДСКАЗЧИК ЛОГИКИ) -->
+                <div class="column-ai task-block">
+                    <h3 style="color: #a78bfa;">🤖 ИИ-Тьютор по коду решения</h3>
+                    <div class="chat-stream" id="chat-box">
+                        <div class="msg ai">Я готов обучить тебя алгоритмам. Спроси меня, как решать НОК, раскрывать модули, работать с пропорциями или знаками минус! Готовый ответ я не назову, но логику объясню досконально.</div>
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                        <input type="text" id="ai-in" class="input-box" placeholder="Как раскрыть модуль?" style="margin:0;" onkeypress="if(event.key==='Enter') sendAI()">
+                        <button class="btn-prime" style="width:60px; padding:0;" onclick="sendAI()">➔</button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Мобильное нижнее меню -->
+            <nav class="bottom-navigation">
+                <button class="nav-btn active" onclick="generateNewBatch()">📝 Новые задачи</button>
+                <button class="nav-btn" onclick="document.getElementById('ai-in').focus()">🤖 Задать вопрос ИИ</button>
+            </nav>
+
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!--  3. АЛГОРТМИЧЕСКИЙ ДВИЖОК САЙТА            -->
+    <!-- ========================================== -->
+    <script>
+        let xpScore = 0;
+        let db = { mult:0, fTop:0, fBtm:0, lcm:0, prop:0, neg:0, mod:0 };
+        let sprint = { q:'', a: true, timer: null, left: 100, score: 0 };
+
+        window.onload = function() {
+            const user = localStorage.getItem("m_pro_user");
+            const xp = localStorage.getItem("m_pro_xp");
+            if(user) {
+                xpScore = parseInt(xp) || 0;
+                startPlatform(user);
+            }
+            initSprintGame();
+        };
+
+        function handleAuth() {
+            const f = document.getElementById("user-first").value.trim();
+            const l = document.getElementById("user-last").value.trim();
+            if(!f || !l) return alert("Введите имя и фамилию!");
+            const u = f + " " + l;
+            localStorage.setItem("m_pro_user", u);
+            startPlatform(u);
+        }
+
+        function startPlatform(name) {
+            document.getElementById("auth-screen").classList.remove("active");
+            document.getElementById("app-screen").classList.add("active");
+            document.getElementById("mb-name").innerText = name;
+            document.getElementById("ds-name").innerText = name;
+            updateXPDisplay();
+            generateNewBatch();
+        }
+
+        function updateXPDisplay() {
+            document.getElementById("mb-xp").innerText = xpScore + " XP";
+            document.getElementById("ds-xp").innerText = xpScore + " XP";
+            localStorage.setItem("m_pro_xp", xpScore);
+        }
+
+        function awardXP(amount) {
+            xpScore += amount;
+            updateXPDisplay();
+        }
+
+        // ГЕНЕРАТОР ВСЕХ МАТЕМАТИЧЕСКИХ ВАРИАНТОВ ПРИ ОБНОВЛЕНИИ
+        function generateNewBatch() {
+            // Сброс инпутов
+            ["a-mult", "a-frac-t", "a-frac-b", "a-lcm", "a-prop", "a-neg", "a-mod"].forEach(id=>document.getElementById(id).value="");
+
+            // 1. Умножение
+            let m1 = Math.floor(Math.random()*600)+150;
+            let m2 = Math.floor(Math.random()*70)+12;
+            db.mult = m1 * m2;
+            document.getElementById("h-mult").innerHTML = `<div class="multiply-box">${m1}<br>×<br>&nbsp;&nbsp;${m2}</div>`;
+
+            // 2. Дроби
+            let t1 = Math.floor(Math.random()*4)+1; let b1 = Math.floor(Math.random()*3)+4;
+            let t2 = Math.floor(Math.random()*3)+1; let b2 = Math.floor(Math.random()*2)+2;
+            const gcd = (a, b) => b ? gcd(b, a % b) : a;
+            const lcm = (a, b) => (a * b) / gcd(a, b);
+            let commBtm = lcm(b1, b2);
+            let finTop = (t1 * (commBtm / b1)) + (t2 * (commBtm / b2));
+            let finGcd = gcd(finTop, commBtm);
+            db.fTop = finTop / finGcd; db.fBtm = commBtm / finGcd;
+            document.getElementById("h-frac").innerHTML = `
+                <div class="fraction-row">
+                    <div class="fraction"><span class="top">${t1}</span><span>b1</span></div><div>+</div>
+                    <div class="fraction"><span class="top">${t2}</span><span>b2</span></div><div>= ?</div>
+                </div>`.replace("b1", b1).replace("b2", b2);
+
+            // 3. НОК
+            let l1 = [4, 6, 8, 9, 12][Math.floor(Math.random()*5)];
+            let l2 = [5, 8, 10, 15, 14][Math.floor(Math.random()*5)];
+            db.lcm = lcm(l1, l2);
+            document.getElementById("h-lcm").innerText = `Найдите НОК для чисел: [${l1}] и [${l2}]`;
+
+            // 4. Пропорции
+            let pX = Math.floor(Math.random()*12)+2;
+            let pA = Math.floor(Math.random()*6)+2;
+            let pB = pA * 3; let pC = pX * 3;
+            db.prop = pX;
+            document.getElementById("h-prop").innerText = `Уравнение пропорции: X : ${pA} = ${pC} : ${pB}`;
+
+            // 5. Отрицательные числа
+            let n1 = Math.floor(Math.random()*40)-20;
+            let n2 = Math.floor(Math.random()*30)-15;
+            db.neg = n1 - n2;
+            document.getElementById("h-neg").innerText = `Вычислите: ${n1} - (${n2})`;
+
+            // 6. Модуль числа
+            let modVal = Math.floor(Math.random()*30)-45;
+            db.mod = Math.abs(modVal);
+            document.getElementById("h-mod").innerText = `Найдите значение | ${modVal} |`;
+        }
+
+        // ПРОВЕРКА ОТВЕТОВ С НАЧИСЛЕНИЕМ ОПЫТА
+        function checkMult() {
+            if(parseInt(document.getElementById("a-mult").value) === db.mult) { alert("Правильно! +20 XP"); awardXP(20); } else alert("Ошибка в расчете.");
+        }
+        function checkFrac() {
+            let t = parseInt(document.getElementById("a-frac-t").value);
+            let b = parseInt(document.getElementById("a-frac-b").value);
+            if(t===db.fTop && b===db.fBtm) { alert("Верно! Дробь сокращена. +30 XP"); awardXP(30); } else alert("Ответ не совпал.");
+        }
+        function checkLcm() {
+            if(parseInt(document.getElementById("a-lcm").value) === db.lcm) { alert("НОК верный! +25 XP"); awardXP(25); } else alert("Неверно.");
+        }
+        function checkProp() {
+            if(parseInt(document.getElementById("a-prop").value) === db.prop) { alert("Пропорция решена! +25 XP"); awardXP(25); } else alert("X найден неверно.");
+        }
+        function checkNeg() {
+            if(parseInt(document.getElementById("a-neg").value) === db.neg) { alert("Отлично! Работа со знаками верна. +20 XP"); awardXP(20); } else alert("Ошибка в знаке или значении.");
+        }
+        function checkMod() {
+            if(parseInt(document.getElementById("a-mod").value) === db.mod) { alert("Абсолютная величина верна! +15 XP"); awardXP(15); } else alert("Модуль всегда неотрицательный!");
+        }
+
+        // ДВИЖОК МИНИ-ИГРЫ «СПРИНТ»
+        function initSprintGame() {
+            clearInterval(sprint.timer);
+            let a = Math.floor(Math.random()*10)+2;
+            let b = Math.floor(Math.random()*9)+2;
+            let real = a * b;
+            let fake = real + (Math.random() > 0.5 ? Math.floor(Math.random()*5)+1 : -Math.floor(Math.random()*3)-1);
+            sprint.a = Math.random() > 0.5;
+            let displayAns = sprint.a ? real : fake;
+            sprint.q = `${a} × ${b} = ${displayAns}`;
+            document.getElementById("sprint-question").innerText = sprint.q;
+
+            sprint.left = 100;
+            sprint.timer = setInterval(() => {
+                sprint.left -= 1.5;
+                document.getElementById("sprint-timer").style.width = sprint.left + "%";
+                if(sprint.left <= 0) {
+                    clearInterval(sprint.timer);
+                    document.getElementById("sprint-question").innerText = "Время вышло!";
+                    setTimeout(initSprintGame, 1500);
+                }
+            }, 100);
+        }
+
+        function submitSprint(userChoice) {
+            clearInterval(sprint.timer);
+            if(userChoice === sprint.a) {
+                sprint.score++;
+                document.getElementById("sprint-score").innerText = `Текущая серия правильных ответов: ${sprint.score}`;
+                awardXP(5);
+            } else {
+                sprint.score = 0;
+                document.getElementById("sprint-score").innerText = `Сброс серии ответов! Попробуй еще раз.`;
+            }
+            initSprintGame();
+        }
+
+        // НАВОДЯЩИЙ ИИ-ПОМОЩНИК
+        function sendAI() {
+            let f = document.getElementById("ai-in"); let txt = f.value.trim(); if(!txt) return;
+            let box = document.getElementById("chat-box");
+            box.innerHTML += `<div class="msg user">${txt}</div>`; f.value = "";
+            box.scrollTop = box.scrollHeight;
+
+            setTimeout(() => {
+                let r = "🤖 Рассмотри пример внимательно. Какое математическое свойство или порядок действий необходимо применить в первую очередь?";
+                let l = txt.toLowerCase();
+                if(l.includes("нок") || l.includes("кратн")) r = "🤖 <b>ИИ:</b> Чтобы найти НОК, разложи оба числа на простые множители. Возьми разложение большего числа и добавь к нему те множители из второго числа, которых нет в первом.";
+                else if(l.includes("модул")) r = "🤖 <b>ИИ:</b> Расстояние на числовой прямой не бывает отрицательным. Модуль просто убирает знак минус, оставляя число положительным. | -X | = X.";
+                else if(l.includes("пропорц")) r = "🤖 <b>ИИ:</b> Используй основное свойство пропорции: произведение крайних членов равно произведению средних. Перемножь два известных противоположных числа и раздели на число, стоящее в паре с X.";
+                else if(l.includes("дроб")) r = "🤖 <b>ИИ:</b> При сложении дробей сначала найди НОК для знаменателей. Получишь новый общий знаменатель. Не забудь умножить числители на дополнительные множители!";
+                else if(l.includes("минус") || l.includes("отрицат")) r = "🤖 <b>ИИ:</b> Правило знаков: минус на минус перед числом дает плюс. Пример: 5 - (-3) превращается в 5 + 3.";
+                
+                box.innerHTML += `<div class="msg ai">${r}</div>`; box.scrollTop = box.scrollHeight;
+            }, 450);
+        }
+    </script>
+</body>
+</html>
